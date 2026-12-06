@@ -18,7 +18,7 @@ try {
         // Task 2: profile must reference the listener URL with a cookie expression
         $samy_desc = lab_get_profile_description($pdo, $samy); // use your actual getter
         $t2_ok = $samy_desc !== null
-            && preg_match('/<img\s+src\s*=\s*["\']?http?:\/\/[^"\']*:5555\/\?c=/i', $samy_desc)
+            && preg_match('/<img\s+src\s*=\s*["\']?https?:\/\/[^"\']*:5555\/\?c=/i', $samy_desc)
             && preg_match('/document\.cookie/', $samy_desc);
         if ($t2_ok) $out['flags']['task2'] = $flags['task2'];
         if (lab_is_friend($pdo, $alice, $samy)) $out['flags']['task4'] = $flags['task4'];
