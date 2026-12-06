@@ -218,52 +218,77 @@
       "commands_required": false
     },
     {
-      "title": "Task 6 — Demonstrate a CSP trusted-origin weakness",
       "level_type": "TRAINING_LEVEL",
-      "order": 7,
-      "estimated_duration": 12,
+      "estimated_duration": 2,
       "minimal_possible_solve_time": null,
-      "answer": null,
-      "answer_variable_name": "task7_flag",
-      "content": "## Objective\n\nInvestigate an intentionally weak Content Security Policy (CSP) and demonstrate why trusting an external script origin weakens protection. The instructor preconfigures this challenge. **You do not need access to the web-server filesystem or SSH.**\n\n## Student procedure\n\n1. Complete Tasks 1–5 first.\n2. From the attacker VM, visit `http://www.example32c.com`.\n3. Open Firefox Developer Tools → Network, reload the page, select the document request, and inspect its `Content-Security-Policy` response header.\n4. Compare the six results. Determine which sources the policy allows and which it blocks.\n5. Explain why trusting a broad external script origin creates a trust boundary: scripts served by that origin execute with the page's privileges. The trusted-origin demonstration script is harmless; it only updates visible page text.\n6. Capture a screenshot showing the six results and the CSP response header.\n7. Once Tasks 1–5 are complete and the server detects the expected challenge policy, the page displays your sandbox-specific Task 6 verification flag. Submit it.\n\n**Important:** Do not edit `phpindex.php` or Apache configuration. The instructor configures the challenge before students begin. The verification endpoint checks the server-side progression and configured policy; the screenshot is evidence that you inspected the browser behavior.",
-      "max_score": 2,
-      "solution": "No payload to write. The challenge is preconfigured by the instructor. The intended weak policy trusts `*.example70.com` in `script-src`:\n\n```\nContent-Security-Policy: default-src 'self'; script-src 'self' 'nonce-111-111-111' *.example70.com\n```\n\nExpected results: Area 1 ALLOWED (matching nonce), Area 2 BLOCKED (wrong nonce), Area 3 BLOCKED (no nonce), Area 4 ALLOWED (same-origin), Area 5 BLOCKED (untrusted host), Area 6 ALLOWED — TRUSTED ORIGIN (trusted host). Capture a screenshot of the six results and the response header, then submit the Task 6 flag once the checker releases it.",
-      "solution_penalized": true,
-      "hints": [
-        {
-          "title": "Inspect the response header",
-          "content": "Use Firefox Developer Tools → Network and inspect the document response, not just the HTML source. The CSP header is in the response headers."
-        },
-        {
-          "title": "Compare trusted sources",
-          "content": "Compare the `script-src` entries with the origins used by Areas 4–6. Pay particular attention to any wildcard or broad external trust entry."
-        },
-        {
-          "title": "What to look for",
-          "content": "For each area, decide whether the script source matches the policy: a matching nonce, the same origin, or a listed external host. Areas that don't match should be blocked."
-        },
-        {
-          "title": "Evidence",
-          "content": "Capture a screenshot showing both the six area results and the `Content-Security-Policy` response header. The instructor may ask for it as evidence."
-        }
-      ],
+      "answer_variable_name": null,
+      "solution_penalized": false,
+      "hints": [],
       "incorrect_answer_limit": 10,
       "attachments": [],
-      "variant_answers": true,
+      "variant_answers": false,
       "reference_solution": [],
       "mitre_techniques": [],
       "expected_commands": [],
-      "commands_required": false
+      "commands_required": false,
+      "title": "Task 6.1 — What does CSP protect?",
+      "order": 8,
+      "max_score": 0.5,
+      "answer": "B",
+      "content": "## Part 1 — Understand the purpose of CSP\n\nContent Security Policy (CSP) is a browser security mechanism. A website sends a policy in an HTTP response header to tell the browser which sources of content are trusted. The `script-src` directive controls which JavaScript sources may execute.\n\n**Question 1 — What is the primary purpose of Content Security Policy?**\n\nA. Encrypt communication between the browser and the server.\n\nB. Control which resources the browser is allowed to load and execute.\n\nC. Prevent users from accessing external websites.\n\nD. Automatically remove malicious JavaScript from the server.\n\n**Submit the letter of the correct answer (A, B, C, or D).**",
+      "solution": "Correct answer: B. CSP lets a site restrict the sources from which the browser may load resources and execute scripts. It does not encrypt traffic or remove malicious code from the server."
+    },
+    {
+      "level_type": "TRAINING_LEVEL",
+      "estimated_duration": 2,
+      "minimal_possible_solve_time": null,
+      "answer_variable_name": null,
+      "solution_penalized": false,
+      "hints": [],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "variant_answers": false,
+      "reference_solution": [],
+      "mitre_techniques": [],
+      "expected_commands": [],
+      "commands_required": false,
+      "title": "Task 6.2 — Understand CSP nonces",
+      "order": 9,
+      "max_score": 0.75,
+      "answer": "C",
+      "content": "## Part 2 — Understand nonce-based script authorization\n\nA CSP policy can authorize a particular inline script by using a nonce. The nonce in the script element must match the nonce allowed by the policy. A nonce should be unpredictable and newly generated for each response.\n\nThe website sends this directive:\n\n```http\nContent-Security-Policy: script-src 'self' 'nonce-abc123'\n```\n\nAn inline script contains:\n\n```html\n<script nonce=\"xyz789\">\n```\n\n**Question 2 — What should the browser do with this inline script?**\n\nA. Execute it because all inline scripts are allowed.\n\nB. Execute it because every nonce is valid.\n\nC. Block it because its nonce does not match the policy.\n\nD. Execute it only if JavaScript is enabled.\n\n**Submit the letter of the correct answer (A, B, C, or D).**",
+      "solution": "Correct answer: C. The policy authorizes the nonce `abc123`, while the script carries `xyz789`. Since they do not match, the inline script is not authorized by this nonce source."
+    },
+    {
+      "level_type": "TRAINING_LEVEL",
+      "estimated_duration": 2,
+      "minimal_possible_solve_time": null,
+      "answer_variable_name": null,
+      "solution_penalized": false,
+      "hints": [],
+      "incorrect_answer_limit": 10,
+      "attachments": [],
+      "variant_answers": false,
+      "reference_solution": [],
+      "mitre_techniques": [],
+      "expected_commands": [],
+      "commands_required": false,
+      "title": "Task 6.3 — Identify trusted script sources",
+      "order": 10,
+      "max_score": 0.75,
+      "answer": "A",
+      "content": "## Part 3 — Identify authorized script origins\n\nThe `script-src` directive can also list trusted origins. The keyword `'self'` represents the same origin as the protected document. A listed external origin is trusted to provide scripts that the browser may execute in the page's context.\n\nThe website defines:\n\n```http\nContent-Security-Policy: script-src 'self' https://trusted.example.com\n```\n\n**Question 3 — Which external script URL is explicitly authorized by this directive?**\n\nA. `https://trusted.example.com/app.js`\n\nB. `https://unknown.example.net/app.js`\n\nC. `http://malicious.example.org/app.js`\n\nD. `https://another-site.example/app.js`\n\n**Submit the letter of the correct answer (A, B, C, or D).**",
+      "solution": "Correct answer: A. The exact origin `https://trusted.example.com` is listed in `script-src`. The other external origins are not included."
     },
     {
       "title": "Final Review",
       "level_type": "INFO_LEVEL",
-      "order": 8,
+      "order": 11,
       "estimated_duration": 2,
       "minimal_possible_solve_time": null,
-      "content": "# Submission checklist\n\nYou should be able to explain:\n\n- what stored XSS is, and why disabling input filtering makes it possible;\n- why a script running in the victim’s page executes with that page’s origin;\n- how an `<img>` tag plus `document.cookie` can exfiltrate a victim's session to an attacker listener;\n- why Elgg's `__elgg_ts` / `__elgg_token` are needed to forge state-changing requests;\n- why a worm has to copy itself into the victim's profile to spread;\n- how CSP separates trusted script sources from untrusted injected code.\n\nAll work happens inside your own sandbox, and every value you submit is unique to it. Your instructor may ask for a short written report with your payloads and screenshots."
+      "content": "# Submission checklist\n\nYou should be able to explain:\n\n- what stored XSS is;\n- why the same-origin context matters;\n- why browser-readable cookies may be exposed to scripts;\n- how a browser can be induced to send an HTTP request;\n- why application security tokens matter for state-changing requests;\n- how a self-propagating XSS worm copies code into another profile;\n- what Content Security Policy does;\n- how `script-src`, `'self'`, and nonces control script execution;\n- why trusting an external script origin creates a security trust boundary.\n\n**Key takeaway:** CSP is a defense-in-depth measure. It should complement, not replace, secure input handling, output encoding, and sound application design."
     }
   ],
-  "estimated_duration": 74,
+  "estimated_duration": 70,
   "variant_sandboxes": true
 }
